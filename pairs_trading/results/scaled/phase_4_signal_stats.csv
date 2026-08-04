@@ -1,0 +1,12 @@
+pair,model_used,total_trades,win_rate_%,avg_hold_days,avg_pnl_per_trade,total_gross_pnl
+LRCX - TSM,Kalman,89,95.5%,15.2,0.0549,4.8831
+MSFT - NOW,Kalman,90,94.4%,14.8,0.0383,3.4593
+MSFT - INTU,Kalman,91,93.4%,13.7,0.0328,3.0104
+AMZN - CRM,Kalman,99,91.9%,13.4,0.0498,4.9342
+ADBE - CRM,Kalman,107,99.1%,9.5,0.0326,3.4913
+NOW - INTU,Kalman,93,96.8%,12.9,0.0725,6.7634
+TCS.NS - COFORGE.NS,Kalman,87,97.7%,11.9,0.0377,3.3054
+HDFCBANK.NS - KOTAKBANK.NS,Kalman,96,99.0%,10.9,0.0259,2.4902
+LRCX - GOOGL,Kalman,96,88.5%,17.1,0.0580,5.5971
+KLAC - ORCL,Kalman,98,91.8%,14.5,0.0701,6.9884
+TSM - GOOGL,Kalman,78,93.6%,18.7,0.0393,3.1065

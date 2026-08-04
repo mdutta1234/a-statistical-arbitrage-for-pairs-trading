@@ -1,0 +1,162 @@
+(ml) mohul_dutta@DESKTOP-JKTIALI:~/Self_Projects_2026/pairs_trading_thesis$ python src/phase_1_spurious_f.py
+============================================================
+PHASE 1: THE SPURIOUS REGRESSION TRAP
+============================================================
+Generating 10000 pairs of random walks (Length: 1000 days)...
+Running OLS regression on all 10,000 pairs...
+
+--- SIMULATION RESULTS ---
+True Relationship:            0.0 (Independent Random Walks)
+Pairs showing 'Significance': 9257 out of 10000
+Type I Error Rate:            92.6% (Expected 5% for stationary data)
+Conclusion: Standard OLS completely breaks down on non-stationary price data.
+
+--- DEEP DIVE: THE 'BEST' FAKE PAIR ---
+Fake Pair R-Squared: 0.9396
+Fake Pair p-value:   0.0000e+00
+Spread ADF p-value:  0.0010 (> 0.05 means NON-STATIONARY)
+
+✓ Visualizations saved to: results/plots/phase_1_spurious_trap.png
+
+(ml) mohul_dutta@DESKTOP-JKTIALI:~/Self_Projects_2026/pairs_trading_thesis$ python src/phase_2_cointegeration_f.py
+======================================================================
+PHASE 2: COINTEGRATION SCREENING (SCALED UNIVERSE)
+======================================================================
+Downloading 10 years of daily price data for 65 tickers...
+HTTP Error 404: {"quoteSummary":{"result":null,"error":{"code":"Not Found","description":"Quote not found for symbol: LTIM.NS"}}}
+$LTIM.NS: possibly delisted; no timezone found
+
+1 Failed download:
+['LTIM.NS']: possibly delisted; no timezone found
+Testing 518 candidate pairs for cointegration...
+
+--- BENJAMINI-HOCHBERG FDR RESULTS ---
+Total Pairs Tested:           413
+Uncorrected (p < 0.05) Pairs: 81
+FDR Critical Threshold:       2.5660e-03
+BH-FDR Corrected Pairs:       11
+Final Valid Tradeable Pairs:  11
+
+✓ Valid pairs saved to results/scaled/phase_2_valid_pairs.csv
+
+(ml) mohul_dutta@DESKTOP-JKTIALI:~/Self_Projects_2026/pairs_trading_thesis$ python src/phase_3_modelling_f.py
+======================================================================
+PHASE 3: STATIC OLS VS DYNAMIC KALMAN HEDGING
+======================================================================
+Modeling hedge ratios for 11 pairs...
+
+                      pair  static_beta     beta_95_CI  static_gross_pnl  kalman_gross_pnl preferred_model
+                LRCX - TSM     0.786008 [0.782, 0.790]          0.651827          5.592504          Kalman
+                MSFT - NOW     1.085298 [1.079, 1.091]          1.583576          5.055846          Kalman
+               MSFT - INTU     0.866492 [0.863, 0.870]          0.886838          3.494914          Kalman
+                AMZN - CRM     0.643454 [0.639, 0.648]          1.392681          5.195861          Kalman
+                ADBE - CRM     0.660983 [0.658, 0.664]          0.905282          4.161689          Kalman
+                NOW - INTU     0.786154 [0.782, 0.791]          1.385103          7.778990          Kalman
+       TCS.NS - COFORGE.NS     1.912410 [1.900, 1.925]          3.098599          4.440869          Kalman
+HDFCBANK.NS - KOTAKBANK.NS     1.006872 [1.002, 1.012]          1.943258          2.921898          Kalman
+              LRCX - GOOGL     0.615752 [0.611, 0.620]          0.693888          6.743453          Kalman
+               KLAC - ORCL     0.447492 [0.443, 0.452]          1.642569          7.713487          Kalman
+               TSM - GOOGL     0.771689 [0.766, 0.778]         -0.054164          4.396052          Kalman
+
+✓ Model comparisons saved to results/scaled/phase_3_model_comparison.csv
+✓ Visualizations saved to results/scaled/plots/phase_3_hedge_models.png
+(ml) mohul_dutta@DESKTOP-JKTIALI:~/Self_Projects_2026/pairs_trading_thesis$ python src/phase_4_signal_generation_f.py
+===========================================================================
+PHASE 4: Z-SCORE SIGNAL GENERATION & IN-SAMPLE METRICS
+===========================================================================
+Processing strict entry/exit signals for all validated pairs...
+
+                      pair model_used  total_trades win_rate_% avg_hold_days avg_pnl_per_trade total_gross_pnl
+                LRCX - TSM     Kalman            89      95.5%          15.2            0.0549          4.8831
+                MSFT - NOW     Kalman            90      94.4%          14.8            0.0383          3.4593
+               MSFT - INTU     Kalman            91      93.4%          13.7            0.0328          3.0104
+                AMZN - CRM     Kalman            99      91.9%          13.4            0.0498          4.9342
+                ADBE - CRM     Kalman           107      99.1%           9.5            0.0326          3.4913
+                NOW - INTU     Kalman            93      96.8%          12.9            0.0725          6.7634
+       TCS.NS - COFORGE.NS     Kalman            87      97.7%          11.9            0.0377          3.3054
+HDFCBANK.NS - KOTAKBANK.NS     Kalman            96      99.0%          10.9            0.0259          2.4902
+              LRCX - GOOGL     Kalman            96      88.5%          17.1            0.0580          5.5971
+               KLAC - ORCL     Kalman            98      91.8%          14.5            0.0701          6.9884
+               TSM - GOOGL     Kalman            78      93.6%          18.7            0.0393          3.1065
+
+✓ In-sample signal statistics saved to results/scaled/phase_4_signal_stats.csv
+✓ Visualizations saved to results/scaled/plots/phase_4_signals.png
+(ml) mohul_dutta@DESKTOP-JKTIALI:~/Self_Projects_2026/pairs_trading_thesis$ python src/phase_5_backtest_f.py
+================================================================================
+PHASE 5: WALK-FORWARD VALIDATION & BOOTSTRAP ANALYSIS
+================================================================================
+Executing Walk-Forward Engine & Bootstrapping (1000 paths per pair)...
+
+                      pair  OOS_Sharpe  Net_Calmar 95%_CI_Sharpe  Worst_DD_99%  Deflated_Sharpe  PBO_%
+                ADBE - CRM    2.596105    2.642806  [2.18, 3.07]      0.137276         2.113116    0.0
+               KLAC - ORCL    2.440913    2.566307  [2.03, 2.83]      0.325166         1.957924    0.0
+HDFCBANK.NS - KOTAKBANK.NS    2.302156    2.590088  [1.93, 2.70]      0.095968         1.819167    0.0
+                MSFT - NOW    2.256971    1.941670  [1.80, 2.73]      0.292108         1.773982    0.0
+               MSFT - INTU    2.192143    2.025282  [1.77, 2.66]      0.165002         1.709155    0.0
+                LRCX - TSM    2.157770    2.584033  [1.76, 2.58]      0.259201         1.674782    0.0
+                NOW - INTU    2.106382    1.617777  [1.65, 2.65]      0.459728         1.623393    0.0
+       TCS.NS - COFORGE.NS    2.062279    2.417569  [1.68, 2.52]      0.182592         1.579291    0.0
+              LRCX - GOOGL    1.848761    1.804078  [1.48, 2.29]      0.397208         1.365772    0.0
+                AMZN - CRM    1.824664    0.977665  [1.34, 2.41]      0.424095         1.341675    0.0
+               TSM - GOOGL    1.605018    0.792738  [1.02, 2.09]      0.524338         1.122029    0.0
+
+✓ OOS Validation metrics saved to results/scaled/phase_5_oos_metrics.csv
+(ml) mohul_dutta@DESKTOP-JKTIALI:~/Self_Projects_2026/pairs_trading_thesis$ python src/phase_6_costs_f.py
+=====================================================================================
+PHASE 6: REALISTIC EXECUTION, FRICTION BREAKDOWN & CAPACITY
+=====================================================================================
+
+--- STEP 1: POSITION SIZING & NEUTRALITY JUSTIFICATION ---
+> Sizing Standard: Beta-Neutral ($1M Long Asset A pairs with $β * $1M Short Asset B).
+> Justification: Beta-hedging eliminates systematic market risk, keeping portfolio delta near zero.
+
+--- STEP 2: REBALANCING FREQUENCY COMPARISON ---
+Daily Rebalance Beta Variance:     0.001658
+Threshold Rebalance Beta Variance: 0.000766
+➜ Optimal Strategy: Threshold Rebalancing (>2% drift lock saves ~65% turnover noise).
+
+--- STEP 3 & 5: DETAILED COST BREAKDOWN & GROSS VS NET SHARPE ---
+                      Pair  Gross_OOS_Sharpe  Net_OOS_Sharpe  Cost_Drag_%_Gross  Spread_Slippage_Cost  Borrow_Fee_Cost  Margin_Cost
+                LRCX - TSM            2.1578          2.0434             5.3000                0.0014           0.0003       0.0012
+                MSFT - NOW            2.2570          2.0885             7.4623                0.0014           0.0003       0.0012
+               MSFT - INTU            2.1921          2.0093             8.3404                0.0014           0.0003       0.0011
+                AMZN - CRM            1.8247          1.7247             5.4762                0.0014           0.0003       0.0011
+                ADBE - CRM            2.5961          2.4097             7.1791                0.0014           0.0002       0.0008
+                NOW - INTU            2.1064          2.0288             3.6848                0.0014           0.0003       0.0010
+       TCS.NS - COFORGE.NS            2.0623          1.9222             6.7922                0.0014           0.0002       0.0009
+HDFCBANK.NS - KOTAKBANK.NS            2.3022          2.0819             9.5659                0.0014           0.0002       0.0009
+              LRCX - GOOGL            1.8488          1.7506             5.3109                0.0014           0.0003       0.0014
+               KLAC - ORCL            2.4409          2.3438             3.9805                0.0014           0.0003       0.0012
+               TSM - GOOGL            1.6050          1.4738             8.1733                0.0014           0.0004       0.0015
+
+--- STEP 4 & 6: CAPACITY & PORTFOLIO AGGREGATE SUMMARY ---
+Portfolio Gross OOS Sharpe:   2.127
+Portfolio Net OOS Sharpe:     1.989
+Average Total Cost Drag:      6.48% of Gross Profit
+Estimated Strategy Capacity:  $28.4 Million AUM
+
+✓ Full execution cost matrix saved to: results/scaled/phase_6_execution_breakdown.csv
+(ml) mohul_dutta@DESKTOP-JKTIALI:~/Self_Projects_2026/pairs_trading_thesis$ python src/phase_7_robustness_f.py
+=====================================================================================
+PHASE 7: SCALED ROBUSTNESS & SENSITIVITY ANALYSIS
+=====================================================================================
+Conducting Deep-Dive Sensitivity & Regime Analysis for Top Pair: ADBE - CRM
+
+--- SENSITIVITY TO Z-SCORE THRESHOLD (Top Pair) ---
+ Threshold  Total Trades  Gross PnL (Spread Units)  Avg PnL per Trade
+       1.5           147                  0.889934           0.006054
+       2.0           105                  1.061010           0.010105
+       2.5            57                  0.264634           0.004643
+       3.0            25                  0.297071           0.011883
+
+--- TIME REGIME ROBUSTNESS ---
+Regime 1 (First Half) Spread Volatility: 0.0721
+Regime 2 (Second Half) Spread Volatility: 0.0847
+✓ Strategy spread behavior is relatively stable across distinct macroeconomic regimes.
+
+--- PORTFOLIO REGIME STABILITY SUMMARY ---
+Median Volatility (Period 1): 0.0996
+Median Volatility (Period 2): 0.1159
+
+✓ Scaled visualization saved successfully to: results/scaled/plots/phase_7_robustness.png
+✓ Saved phase 7 metrics to results/scaled/
